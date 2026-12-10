@@ -3,7 +3,7 @@ import { INITIAL_STORE_STATE } from '../data/mock-settings';
 import { mallReducer, type MallAction } from '../lib/store-logic';
 import type { MallStoreState } from '../types/mall';
 
-const STORAGE_KEY = 'waffer_maana_mall_preview_state_v9';
+const STORAGE_KEY = 'waffer_maana_mall_preview_state_v10';
 
 export interface ToastItem {
   id: string;

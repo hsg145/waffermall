@@ -589,20 +589,104 @@ export const AboutSection: React.FC = () => {
   );
 };
 
+const LANDSCAPE_REAL_IDS = new Set([
+  'real-7',
+  'real-8',
+  'real-9',
+  'real-10',
+  'real-11',
+  'real-12',
+  'real-13',
+]);
+
+function getLandscapeSpanClass(idx: number, total: number): string {
+  if (total === 1) return 'sm:col-span-2 lg:col-span-12 aspect-16/10';
+  if (total === 2) return 'lg:col-span-6 aspect-4/3';
+  if (total === 7) {
+    if (idx === 0) return 'sm:col-span-2 lg:col-span-6 aspect-4/3';
+    if (idx === 1 || idx >= 5) return 'lg:col-span-6 aspect-4/3';
+    return 'lg:col-span-4 aspect-4/3';
+  }
+  return 'lg:col-span-4 aspect-4/3';
+}
+
 export const RealBranchTourSection: React.FC = () => {
   const { state } = useMallStore();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const reduceMotion = useReducedMotion();
 
-  const storeRealPhotos = state.gallery.filter((g) => g.id.startsWith('real-') && g.visible);
-  const branchPhotos: GalleryItem[] = (
-    storeRealPhotos.length > 0 ? storeRealPhotos : REAL_BRANCH_PHOTOS
-  ).sort((a, b) => a.displayOrder - b.displayOrder);
+  const branchPhotos: GalleryItem[] = useMemo(() => {
+    const storeRealPhotos = state.gallery.filter((g) => g.id.startsWith('real-') && g.visible);
+    return (storeRealPhotos.length > 0 ? storeRealPhotos : REAL_BRANCH_PHOTOS).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }, [state.gallery]);
+
+  const portraitPhotos = useMemo(
+    () => branchPhotos.filter((p) => !LANDSCAPE_REAL_IDS.has(p.id)),
+    [branchPhotos]
+  );
+  const landscapePhotos = useMemo(
+    () => branchPhotos.filter((p) => LANDSCAPE_REAL_IDS.has(p.id)),
+    [branchPhotos]
+  );
+
+  const renderPhotoCard = (item: GalleryItem, extraClass: string) => {
+    const idx = branchPhotos.indexOf(item);
+    const shotNum = String(idx + 1).padStart(2, '0');
+    return (
+      <motion.button
+        key={item.id}
+        type="button"
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 16, scale: reduceMotion ? 1 : 0.98 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        whileHover={reduceMotion ? undefined : { y: -5 }}
+        viewport={{ once: true, amount: 'some' }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.25,
+          delay: reduceMotion ? 0 : Math.min((idx % 6) * 0.03, 0.15),
+          ease: [0.16, 1, 0.3, 1],
+        }}
+        onClick={() => setLightboxIdx(idx)}
+        aria-label={`معاينة صورة حقيقية: ${item.title}`}
+        className={`group luxury-card-glow relative rounded-3xl overflow-hidden bg-[#042219] border border-[#D6A52B]/25 hover:border-[#D6A52B] text-right shadow-xl ${extraClass}`}
+      >
+        <VisualMedia
+          src={item.image}
+          alt={item.title}
+          className="w-full h-full"
+          imgClassName="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#031F17] via-[#031F17]/35 to-transparent opacity-90 group-hover:opacity-95 transition-opacity"
+        />
+
+        <div className="absolute top-4 right-4 left-4 flex items-center justify-between">
+          <span className="font-mono text-xs font-bold text-[#F2D58A] tracking-widest tabular-nums bg-[#042219]/75 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-[#D6A52B]/30">
+            {shotNum}
+          </span>
+          <span className="w-9 h-9 rounded-xl bg-[#042219]/75 backdrop-blur-xs border border-white/15 text-[#F2D58A] flex items-center justify-center opacity-80 group-hover:opacity-100 group-hover:bg-[#D6A52B] group-hover:text-[#063B2C] transition-all duration-200">
+            <Maximize2 className="w-4 h-4" />
+          </span>
+        </div>
+
+        <div className="absolute bottom-0 right-0 left-0 p-5 sm:p-6 text-white">
+          <h3 className="font-display font-extrabold text-lg sm:text-xl text-[#F2D58A] group-hover:text-white transition-colors">
+            {item.title}
+          </h3>
+          <p className="text-xs sm:text-sm text-white/85 line-clamp-2 mt-1.5 leading-relaxed">
+            {item.description}
+          </p>
+        </div>
+      </motion.button>
+    );
+  };
 
   return (
     <section
       id="branch-tour"
-      className="relative py-20 bg-gradient-to-b from-[#04281E] via-[#063B2C] to-[#042A1F] text-white overflow-hidden border-y border-[#D6A52B]/25"
+      className="cv-auto relative py-20 bg-gradient-to-b from-[#04281E] via-[#063B2C] to-[#042A1F] text-white overflow-hidden border-y border-[#D6A52B]/25"
     >
       <div
         aria-hidden="true"
@@ -635,58 +719,19 @@ export const RealBranchTourSection: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {branchPhotos.map((item, idx) => {
-            const shotNum = String(idx + 1).padStart(2, '0');
-            return (
-              <motion.button
-                key={item.id}
-                type="button"
-                initial={{ opacity: 0, y: reduceMotion ? 0 : 20, scale: reduceMotion ? 1 : 0.98 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                whileHover={reduceMotion ? undefined : { y: -6 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.38,
-                  delay: reduceMotion ? 0 : idx * 0.06,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                onClick={() => setLightboxIdx(idx)}
-                aria-label={`معاينة صورة حقيقية: ${item.title}`}
-                className="group luxury-card-glow relative aspect-3/4 rounded-3xl overflow-hidden bg-[#042219] border border-[#D6A52B]/25 hover:border-[#D6A52B] text-right shadow-xl"
-              >
-                <VisualMedia
-                  src={item.image}
-                  alt={item.title}
-                  className="w-full h-full"
-                  imgClassName="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#031F17] via-[#031F17]/35 to-transparent opacity-90 group-hover:opacity-95 transition-opacity"
-                />
+        {landscapePhotos.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 mb-6">
+            {landscapePhotos.map((item, idx) =>
+              renderPhotoCard(item, getLandscapeSpanClass(idx, landscapePhotos.length))
+            )}
+          </div>
+        )}
 
-                <div className="absolute top-4 right-4 left-4 flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-[#F2D58A] tracking-widest tabular-nums bg-[#042219]/75 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-[#D6A52B]/30">
-                    {shotNum}
-                  </span>
-                  <span className="w-9 h-9 rounded-xl bg-[#042219]/75 backdrop-blur-xs border border-white/15 text-[#F2D58A] flex items-center justify-center opacity-80 group-hover:opacity-100 group-hover:bg-[#D6A52B] group-hover:text-[#063B2C] transition-all duration-200">
-                    <Maximize2 className="w-4 h-4" />
-                  </span>
-                </div>
-
-                <div className="absolute bottom-0 right-0 left-0 p-5 sm:p-6 text-white">
-                  <h3 className="font-display font-extrabold text-lg sm:text-xl text-[#F2D58A] group-hover:text-white transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-white/85 line-clamp-2 mt-1.5 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
+        {portraitPhotos.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {portraitPhotos.map((item) => renderPhotoCard(item, 'aspect-3/4'))}
+          </div>
+        )}
 
         <GalleryLightbox
           items={branchPhotos}

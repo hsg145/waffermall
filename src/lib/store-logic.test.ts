@@ -252,7 +252,7 @@ test('all 75 uploaded opening-offer flyers and verified Bruqin business details 
   assert.ok(INITIAL_HOMEPAGE.openingDate.startsWith('2026-12-12'));
   assert.ok(INITIAL_HOMEPAGE.sectionOrder.includes('branch_tour'));
 
-  assert.equal(REAL_BRANCH_PHOTOS.length, 6);
+  assert.equal(REAL_BRANCH_PHOTOS.length, 13);
   const galleryIds = new Set(INITIAL_GALLERY.map((g) => g.id));
   assert.equal(galleryIds.has('gal-1'), false, 'gal-1 (shopping hall) removed from gallery');
   assert.equal(galleryIds.has('gal-2'), false, 'gal-2 (exterior facade) removed from gallery');
