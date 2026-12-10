@@ -1,0 +1,6 @@
+{
+  "name": "وفّر معنا مول | Waffer Maana Mall",
+  "description": "المتجر والمركز التجاري الشامل في بروقين — المواد الغذائية، المستلزمات المنزلية، وأقوى العروض اليومية. التوفير له عنوان.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
